@@ -142,3 +142,157 @@ function initListeners() {
     $("admin-tasks-list").querySelectorAll("[data-tt]").forEach((b) => (b.onclick = () => updateDoc(doc(db, "tasks", b.dataset.tt), { active: b.dataset.a !== "true" })));
     $("admin-tasks-list").querySelectorAll("[data-dt]").forEach((b) => (b.onclick = () => deleteDoc(doc(db, "tasks", b.dataset.dt))));
   }));
+// সাবমিশন
+  unsubs.push(onSnapshot(collection(db, "submissions"), (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("kpi-subs").textContent = list.filter((s) => s.status === "pending").length;
+    $("admin-submissions-list").innerHTML = list.length
+      ? list.map((s) => `<div class="row-item"><div><strong>${esc(s.taskTitle)}</strong> — <span class="muted-small">${esc(s.userEmail)}</span> <span class="badge badge-${s.status}">${s.status}</span><p class="muted-small">${esc(s.proof)}</p></div>${s.status === "pending" ? `<div><button class="btn btn-success btn-small" data-ap="${s.id}" data-u="${s.userId}" data-t="${s.taskId}">Approve</button><button class="btn btn-danger btn-small" data-rj="${s.id}">Reject</button></div>` : ""}</div>`).join("")
+      : `<p class="muted-small">কোনো সাবমিশন নেই।</p>`;
+
+    $("admin-submissions-list").querySelectorAll("[data-ap]").forEach((b) => {
+      b.onclick = async () => {
+        const tSnap = await getDoc(doc(db, "tasks", b.dataset.t));
+        const rew = tSnap.exists() ? Number(tSnap.data().reward || 0) : 0;
+        await updateDoc(doc(db, "submissions", b.dataset.ap), { status: "approved" });
+        if (rew > 0 && b.dataset.u) await updateDoc(doc(db, "users", b.dataset.u), { balance: increment(rew), totalEarned: increment(rew) });
+      };
+    });
+    $("admin-submissions-list").querySelectorAll("[data-rj]").forEach((b) => (b.onclick = () => updateDoc(doc(db, "submissions", b.dataset.rj), { status: "rejected" })));
+  }));
+
+  // উইথড্র
+  unsubs.push(onSnapshot(collection(db, "withdrawals"), (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("kpi-wd").textContent = list.filter((w) => w.status === "pending").length;
+    $("admin-withdrawals-list").innerHTML = list.length
+      ? list.map((w) => `<div class="row-item"><div><strong>${esc(w.method)} — ${Number(w.amount || 0).toFixed(2)}</strong> <span class="badge badge-${w.status}">${w.status}</span><p class="muted-small">${esc(w.userEmail)} | ${esc(w.account)}</p></div>${w.status === "pending" ? `<div><button class="btn btn-success btn-small" data-wa="${w.id}">Approve</button><button class="btn btn-danger btn-small" data-wr="${w.id}" data-u="${w.userId}" data-a="${w.amount}">Reject</button></div>` : ""}</div>`).join("")
+      : `<p class="muted-small">কোনো উইথড্র নেই।</p>`;
+
+    $("admin-withdrawals-list").querySelectorAll("[data-wa]").forEach((b) => (b.onclick = () => updateDoc(doc(db, "withdrawals", b.dataset.wa), { status: "approved" })));
+    $("admin-withdrawals-list").querySelectorAll("[data-wr]").forEach((b) => {
+      b.onclick = async () => {
+        await updateDoc(doc(db, "withdrawals", b.dataset.wr), { status: "rejected" });
+        const amt = Number(b.dataset.a || 0);
+        if (amt > 0 && b.dataset.u) await updateDoc(doc(db, "users", b.dataset.u), { balance: increment(amt) });
+      };
+    });
+  }));
+
+  // ব্যানার, নোটিশ, রেফারেল, অ্যাডমিন
+  bindSimpleCollection("banners", "admin-banners-list", (b) => `<div><strong>${esc(b.title)}</strong> — <span class="muted-small">${esc(b.message)}</span></div>`, "del-ban");
+  bindSimpleCollection("notifications", "admin-notifs-list", (n) => `<div><strong>${esc(n.title)}</strong> — <span class="muted-small">${esc(n.message)}</span></div>`, "del-not");
+
+  unsubs.push(onSnapshot(collection(db, "referrals"), (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("admin-referrals-list").innerHTML = list.length
+      ? list.map((r) => `<div class="row-item"><div><strong>${esc(r.usedCode)}</strong> — <span class="muted-small">${esc(r.referredEmail)}</span> <span class="badge badge-${r.status || "pending"}">${r.status || "pending"}</span></div>${r.status === "pending" ? `<button class="btn btn-success btn-small" data-rf="${r.id}" data-u="${r.referredId}" data-a="${r.bonusAmount || 0}">বোনাস দিন</button>` : ""}</div>`).join("")
+      : `<p class="muted-small">কোনো রেফারেল নেই।</p>`;
+    $("admin-referrals-list").querySelectorAll("[data-rf]").forEach((b) => {
+      b.onclick = async () => {
+        await updateDoc(doc(db, "referrals", b.dataset.rf), { status: "approved" });
+        const amt = Number(b.dataset.a || 0);
+        if (amt > 0 && b.dataset.u) await updateDoc(doc(db, "users", b.dataset.u), { balance: increment(amt), totalEarned: increment(amt) });
+      };
+    });
+  }));
+
+  unsubs.push(onSnapshot(collection(db, "admins"), (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("admins-list").innerHTML = list.map((a) => `<div class="row-item"><div><strong>${esc(a.email || a.id)}</strong> <span class="muted-small">(${esc(a.role || "admin")})</span> <span class="badge ${a.active ? "badge-approved" : "badge-blocked"}">${a.active ? "Active" : "Disabled"}</span></div><button class="btn btn-ghost btn-small" data-ta="${a.id}" data-ac="${a.active}">${a.active ? "বন্ধ" : "চালু"}</button></div>`).join("");
+    $("admins-list").querySelectorAll("[data-ta]").forEach((b) => (b.onclick = () => updateDoc(doc(db, "admins", b.dataset.ta), { active: b.dataset.ac !== "true" })));
+  }));
+}
+
+function bindSimpleCollection(colName, targetId, renderFn, attrKey) {
+  unsubs.push(onSnapshot(collection(db, colName), (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $(targetId).innerHTML = list.map((item) => `<div class="row-item">${renderFn(item)}<button class="btn btn-danger btn-small" data-${attrKey}="${item.id}">মুছুন</button></div>`).join("");
+    $(targetId).querySelectorAll(`[data-${attrKey}]`).forEach((b) => (b.onclick = () => deleteDoc(doc(db, colName, b.dataset[attrKey]))));
+  }));
+}
+
+// ফর্ম সাবমিট হ্যান্ডলার
+$("settings-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveConfig({
+    siteName: $("cfg-site-name").value.trim(),
+    tagline: $("cfg-tagline").value.trim(),
+    logoUrl: $("cfg-logo-url").value.trim(),
+    currency: $("cfg-currency").value.trim() || "৳",
+    aboutText: $("cfg-about").value.trim(),
+    footerText: $("cfg-footer").value.trim(),
+    adsEnabled: $("cfg-ads-enabled").checked,
+    adsenseClient: $("cfg-adsense-client").value.trim(),
+    topAdCode: $("cfg-top-ad").value,
+    middleAdCode: $("cfg-middle-ad").value,
+    bottomAdCode: $("cfg-bottom-ad").value
+  }, "settings-msg", "সেটিংস সেভ হয়েছে!");
+});
+
+$("social-add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  socials.push({ name: $("social-name").value.trim(), url: $("social-url").value.trim() });
+  e.target.reset();
+  renderSocials();
+});
+
+$("save-social-btn").addEventListener("click", () => saveConfig({ socialLinks: socials }, "social-msg", "সোশ্যাল লিংক সেভ হয়েছে!"));
+
+$("growth-config-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveConfig({
+    dailyBonusAmount: Number($("cfg-daily-bonus").value) || 0,
+    referralBonusAmount: Number($("cfg-ref-bonus").value) || 0,
+    paymentMethods: $("cfg-payment-methods").value.split(",").map((s) => s.trim()).filter(Boolean)
+  }, "growth-msg", "কনফিগ সেভ হয়েছে!");
+});
+
+$("task-create-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await addDoc(collection(db, "tasks"), {
+    title: $("task-title").value.trim(),
+    description: $("task-desc").value.trim(),
+    link: $("task-link").value.trim(),
+    reward: Number($("task-reward").value) || 0,
+    active: true,
+    createdAt: serverTimestamp()
+  });
+  e.target.reset();
+});
+
+$("banner-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await addDoc(collection(db, "banners"), {
+    title: $("banner-title").value.trim(),
+    message: $("banner-msg").value.trim(),
+    link: $("banner-link").value.trim(),
+    active: true,
+    createdAt: serverTimestamp()
+  });
+  e.target.reset();
+});
+
+$("notif-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await addDoc(collection(db, "notifications"), {
+    title: $("notif-title").value.trim(),
+    message: $("notif-msg").value.trim(),
+    createdAt: serverTimestamp()
+  });
+  e.target.reset();
+});
+
+$("add-admin-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const uid = $("new-admin-uid").value.trim();
+  await setDoc(doc(db, "admins", uid), {
+    uid,
+    email: $("new-admin-email").value.trim(),
+    role: $("new-admin-role").value,
+    active: true,
+    addedBy: currentAdmin?.uid || "",
+    createdAt: serverTimestamp()
+  });
+  e.target.reset();
+});
