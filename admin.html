@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — BD developer.com</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+
+  <!-- Admin Login Gate -->
+  <div id="admin-login-screen" class="login-wrap">
+    <div class="card login-box">
+      <h2>অ্যাডমিন প্যানেল লগইন</h2>
+      <p class="muted-small">শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করা যাবে।</p>
+      <form id="admin-login-form" class="stack" style="margin-top:14px;">
+        <label>অ্যাডমিন ইমেইল</label>
+        <input type="email" id="admin-email" required placeholder="admin@example.com" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="admin-password" required placeholder="••••••••" />
+        <button type="submit" class="btn btn-primary full-width">প্রবেশ করুন</button>
+      </form>
+      <p id="admin-login-msg" class="status-msg"></p>
+      <a href="index.html" class="btn btn-ghost btn-small" style="margin-top:12px;">মূল ওয়েবসাইটে ফিরুন</a>
+    </div>
+  </div>
+
+  <!-- Main Admin Panel -->
+  <div id="admin-panel" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h3>BD developer.com</h3>
+        <span id="admin-badge" class="badge badge-approved">ADMIN</span>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="tab-overview">ওভারভিউ</button>
+        <button class="nav-item" data-tab="tab-settings">ওয়েবসাইট ও অ্যাডস</button>
+        <button class="nav-item" data-tab="tab-social">সোশ্যাল লিংক</button>
+        <button class="nav-item" data-tab="tab-users">ইউজার ম্যানেজমেন্ট</button>
+        <button class="nav-item" data-tab="tab-tasks">টাস্ক ও সাবমিশন</button>
+        <button class="nav-item" data-tab="tab-withdrawals">উইথড্র</button>
+        <button class="nav-item" data-tab="tab-banners">ব্যানার ও নোটিশ</button>
+        <button class="nav-item" data-tab="tab-growth">রেফারেল, বোনাস ও পেমেন্ট</button>
+        <button class="nav-item" data-tab="tab-admins">অ্যাডমিন পারমিশন</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn btn-outline btn-small full-width">সাইট দেখুন</a>
+        <button id="admin-logout-btn" class="btn btn-danger btn-small full-width">লগআউট</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <h2 id="active-tab-title">ওভারভিউ</h2>
+        <span id="admin-user-email" class="muted-small"></span>
+      </header>
+
+      <!-- 1. Overview -->
+      <section id="tab-overview" class="admin-tab">
+        <div class="kpi-grid">
+          <div class="card kpi"><span>মোট ইউজার</span><h3 id="kpi-users">0</h3></div>
+          <div class="card kpi"><span>মোট টাস্ক</span><h3 id="kpi-tasks">0</h3></div>
+          <div class="card kpi"><span>পেন্ডিং সাবমিশন</span><h3 id="kpi-subs">0</h3></div>
+          <div class="card kpi"><span>পেন্ডিং উইথড্র</span><h3 id="kpi-wd">0</h3></div>
+        </div>
+      </section>
+
+      <!-- 2. Website Settings + Ads (AdSense & Custom Ads) -->
+      <section id="tab-settings" class="admin-tab hidden">
+        <form id="settings-form" class="card stack">
+          <h3>ওয়েবসাইট সেটিংস ও বিজ্ঞাপন (কোড না বদলেই সব নিয়ন্ত্রণ)</h3>
+
+          <div class="grid-2">
+            <div>
+              <label>ওয়েবসাইটের নাম</label>
+              <input type="text" id="cfg-site-name" required />
+            </div>
+            <div>
+              <label>ট্যাগলাইন</label>
+              <input type="text" id="cfg-tagline" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>লোগো ইমেজ URL</label>
+              <input type="text" id="cfg-logo-url" placeholder="https://.../logo.png" />
+            </div>
+            <div>
+              <label>মুদ্রা চিহ্ন (যেমন: ৳ বা $)</label>
+              <input type="text" id="cfg-currency" value="৳" />
+            </div>
+          </div>
+
+          <div>
+            <label>ওয়েবসাইট বিবরণ (About / Meta Description)</label>
+            <textarea id="cfg-about" rows="2"></textarea>
+          </div>
+
+          <div>
+            <label>ফুটার টেক্সট</label>
+            <input type="text" id="cfg-footer" />
+          </div>
+
+          <hr class="divider" />
+          <h4>বিজ্ঞাপন সেটিংস (Google AdSense ও অন্যান্য অ্যাড)</h4>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfg-ads-enabled" />
+            <span>ওয়েবসাইটে বিজ্ঞাপন সক্রিয় রাখুন</span>
+          </label>
+
+          <div>
+            <label>Google AdSense Client ID (যেমন: ca-pub-1234567890123456)</label>
+            <input type="text" id="cfg-adsense-client" placeholder="ca-pub-xxxxxxxxxxxxxxxx" />
+          </div>
+
+          <div>
+            <label>Top Ad Slot কোড (AdSense / Banner / Adsterra / PropellerAds HTML)</label>
+            <textarea id="cfg-top-ad" rows="3" placeholder="<ins class='adsbygoogle' ...></ins>"></textarea>
+          </div>
+
+          <div>
+            <label>Middle Ad Slot কোড</label>
+            <textarea id="cfg-middle-ad" rows="3"></textarea>
+          </div>
+
+          <div>
+            <label>Bottom Ad Slot কোড</label>
+            <textarea id="cfg-bottom-ad" rows="3"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-success">সেটিংস সংরক্ষণ করুন</button>
+          <p id="settings-msg" class="status-msg"></p>
+        </form>
+      </section>
+
+      <!-- 3. Social Media Links -->
+      <section id="tab-social" class="admin-tab hidden">
+        <div class="card stack">
+          <h3>সোশ্যাল মিডিয়া লিংক ম্যানেজমেন্ট</h3>
+          <p class="muted-small">Facebook, YouTube, Telegram, WhatsApp, TikTok, Instagram বা যেকোনো লিংক যোগ করুন।</p>
+
+          <form id="social-add-form" class="grid-2">
+            <input type="text" id="social-name" placeholder="প্ল্যাটফর্মের নাম (যেমন: Telegram)" required />
+            <input type="url" id="social-url" placeholder="https://t.me/yourchannel" required />
+            <button type="submit" class="btn btn-primary">লিংক যোগ করুন</button>
+          </form>
+
+          <div id="social-list" class="stack-sm"></div>
+          <button id="save-social-btn" class="btn btn-success">সব সোশ্যাল লিংক সেভ করুন</button>
+          <p id="social-msg" class="status-msg"></p>
+        </div>
+      </section>
+
+      <!-- 4. User Management -->
+      <section id="tab-users" class="admin-tab hidden">
+        <div class="card">
+          <h3>ইউজার তালিকা ও ব্যালেন্স/স্ট্যাটাস নিয়ন্ত্রণ</h3>
+          <div id="users-table-wrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 5. Tasks & Submissions -->
+      <section id="tab-tasks" class="admin-tab hidden">
+        <div class="grid-2">
+          <form id="task-create-form" class="card stack">
+            <h3>নতুন টাস্ক তৈরি করুন</h3>
+            <label>শিরোনাম</label>
+            <input type="text" id="task-title" required />
+            <label>বিবরণ</label>
+            <textarea id="task-desc" rows="2"></textarea>
+            <label>টাস্ক লিংক (ঐচ্ছিক)</label>
+            <input type="url" id="task-link" placeholder="https://..." />
+            <label>পুরস্কারের পরিমাণ</label>
+            <input type="number" id="task-reward" step="0.01" min="0.1" required />
+            <button type="submit" class="btn btn-primary">টাস্ক প্রকাশ করুন</button>
+          </form>
+
+          <div class="card">
+            <h3>বিদ্যমান টাস্কসমূহ</h3>
+            <div id="admin-tasks-list" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>ইউজার সাবমিশন যাচাই (Approve / Reject)</h3>
+          <div id="admin-submissions-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- 6. Withdrawals -->
+      <section id="tab-withdrawals" class="admin-tab hidden">
+        <div class="card">
+          <h3>উইথড্র রিকোয়েস্টসমূহ</h3>
+          <div id="admin-withdrawals-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- 7. Banners & Notifications -->
+      <section id="tab-banners" class="admin-tab hidden">
+        <div class="grid-2">
+          <form id="banner-form" class="card stack">
+            <h3>নতুন ব্যানার যোগ করুন</h3>
+            <input type="text" id="banner-title" placeholder="ব্যানার শিরোনাম" required />
+            <textarea id="banner-msg" rows="2" placeholder="ব্যানার বার্তা" required></textarea>
+            <input type="url" id="banner-link" placeholder="লিংক (ঐচ্ছিক)" />
+            <button type="submit" class="btn btn-primary">ব্যানার যোগ করুন</button>
+            <div id="admin-banners-list" class="stack-sm"></div>
+          </form>
+
+          <form id="notif-form" class="card stack">
+            <h3>নতুন নোটিফিকেশন পাঠান</h3>
+            <input type="text" id="notif-title" placeholder="নোটিশের শিরোনাম" required />
+            <textarea id="notif-msg" rows="3" placeholder="ইউজারদের জন্য বার্তা..." required></textarea>
+            <button type="submit" class="btn btn-success">নোটিশ প্রকাশ করুন</button>
+            <div id="admin-notifs-list" class="stack-sm"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 8. Referral, Bonus & Payment Config -->
+      <section id="tab-growth" class="admin-tab hidden">
+        <div class="grid-2">
+          <form id="growth-config-form" class="card stack">
+            <h3>রেফারেল, বোনাস ও পেমেন্ট মেথড</h3>
+            <label>দৈনিক বোনাসের পরিমাণ</label>
+            <input type="number" id="cfg-daily-bonus" step="0.01" min="0" />
+            <label>রেফারেল বোনাসের পরিমাণ</label>
+            <input type="number" id="cfg-ref-bonus" step="0.01" min="0" />
+            <label>পেমেন্ট মেথডসমূহ (কমা দিয়ে আলাদা করুন)</label>
+            <input type="text" id="cfg-payment-methods" placeholder="bKash, Nagad, Rocket, Binance" />
+            <button type="submit" class="btn btn-success">কনফিগ সেভ করুন</button>
+            <p id="growth-msg" class="status-msg"></p>
+          </form>
+
+          <div class="card">
+            <h3>রেফারেল তালিকা</h3>
+            <div id="admin-referrals-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Admin Permission Management -->
+      <section id="tab-admins" class="admin-tab hidden">
+        <div class="card stack">
+          <h3>অ্যাডমিন পারমিশন ম্যানেজমেন্ট</h3>
+          <p class="muted-small">নতুন অ্যাডমিনের Firebase Auth UID ও ইমেইল যুক্ত করুন। (নিরাপত্তার জন্য Custom Claim `admin: true` ফাংশন থেকেও সেট করা যায়।)</p>
+          <form id="add-admin-form" class="grid-2">
+            <input type="text" id="new-admin-uid" placeholder="Firebase User UID" required />
+            <input type="email" id="new-admin-email" placeholder="admin@example.com" required />
+            <select id="new-admin-role">
+              <option value="super_admin">Super Admin</option>
+              <option value="moderator">Moderator</option>
+            </select>
+            <button type="submit" class="btn btn-primary">অ্যাডমিন যুক্ত করুন</button>
+          </form>
+          <div id="admins-list" class="stack-sm"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
