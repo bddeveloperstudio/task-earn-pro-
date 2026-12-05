@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">BD developer.com — TaskEarn</title>
+  <meta id="meta-desc" name="description" content="টাস্ক সম্পন্ন করে আয় করুন সহজেই।" />
+  <link rel="stylesheet" href="style.css" />
+  <div id="dynamic-head-ads"></div>
+</head>
+<body class="dark-theme">
+
+  <!-- Top Ad Slot -->
+  <div id="ad-top-slot" class="ad-slot hidden"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">
+      <img id="site-logo" src="https://via.placeholder.com/40x40/2563eb/ffffff?text=BD" alt="Logo" class="brand-logo" />
+      <div>
+        <h1 id="site-name">BD developer.com</h1>
+        <p id="site-tagline" class="muted-small">Task &amp; Earn Platform</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div id="notif-bell-wrap" class="notif-wrap hidden">
+        <button id="notif-btn" class="btn btn-ghost">নোটিশ (<span id="notif-count">0</span>)</button>
+        <div id="notif-dropdown" class="notif-dropdown hidden"></div>
+      </div>
+      <a href="admin.html" class="btn btn-outline">অ্যাডমিন</a>
+      <button id="logout-btn" class="btn btn-danger hidden">লগআউট</button>
+    </div>
+  </header>
+
+  <!-- Announcements / Banners -->
+  <section id="banner-section" class="container hidden">
+    <div id="banner-list" class="banner-grid"></div>
+  </section>
+
+  <!-- Auth Section (Login / Register) -->
+  <main id="auth-section" class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active">লগইন</button>
+        <button id="tab-register" class="tab-btn">রেজিস্ট্রেশন</button>
+      </div>
+
+      <form id="login-form" class="stack">
+        <label>ইমেইল</label>
+        <input type="email" id="login-email" required placeholder="you@example.com" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="login-password" required placeholder="••••••••" />
+        <button type="submit" class="btn btn-primary full-width">লগইন করুন</button>
+      </form>
+
+      <form id="register-form" class="stack hidden">
+        <label>পূর্ণ নাম</label>
+        <input type="text" id="reg-name" required placeholder="আপনার নাম" />
+        <label>ইমেইল</label>
+        <input type="email" id="reg-email" required placeholder="you@example.com" />
+        <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <input type="password" id="reg-password" minlength="6" required placeholder="••••••••" />
+        <label>রেফারেল কোড (ঐচ্ছিক)</label>
+        <input type="text" id="reg-ref" placeholder="বন্ধুর রেফার কোড" />
+        <button type="submit" class="btn btn-success full-width">অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+
+      <p id="auth-message" class="status-msg"></p>
+    </div>
+  </main>
+
+  <!-- User Dashboard -->
+  <section id="dashboard-section" class="container hidden">
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="card stat-card accent-blue">
+        <span>বর্তমান ব্যালেন্স</span>
+        <h2 id="user-balance">৳0.00</h2>
+      </div>
+      <div class="card stat-card accent-green">
+        <span>মোট আয়</span>
+        <h2 id="user-earned">৳0.00</h2>
+      </div>
+      <div class="card stat-card accent-purple">
+        <span>রেফারেল কোড</span>
+        <h2 id="user-ref-code">---</h2>
+        <button id="copy-ref-btn" class="btn btn-small btn-ghost">কপি করুন</button>
+      </div>
+      <div class="card stat-card accent-amber">
+        <span>দৈনিক বোনাস</span>
+        <button id="claim-bonus-btn" class="btn btn-small btn-warning">বোনাস নিন</button>
+      </div>
+    </div>
+
+    <!-- Middle Ad Slot -->
+    <div id="ad-middle-slot" class="ad-slot hidden"></div>
+
+    <!-- User Navigation Tabs -->
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-view="tasks-view">টাস্কসমূহ</button>
+      <button class="sub-tab" data-view="withdraw-view">উইথড্র</button>
+      <button class="sub-tab" data-view="history-view">হিস্ট্রি</button>
+    </div>
+
+    <!-- Tasks View -->
+    <div id="tasks-view" class="view-panel">
+      <h3>উপলব্ধ টাস্ক</h3>
+      <div id="tasks-list" class="tasks-grid"></div>
+    </div>
+
+    <!-- Withdraw View -->
+    <div id="withdraw-view" class="view-panel hidden">
+      <div class="card max-w-md">
+        <h3>উইথড্র রিকোয়েস্ট</h3>
+        <form id="withdraw-form" class="stack">
+          <label>পেমেন্ট মেথড</label>
+          <select id="wd-method" required></select>
+          <label>অ্যাকাউন্ট / নম্বর</label>
+          <input type="text" id="wd-account" required placeholder="01XXXXXXXXX" />
+          <label>পরিমাণ</label>
+          <input type="number" id="wd-amount" step="0.01" min="1" required placeholder="পরিমাণ লিখুন" />
+          <button type="submit" class="btn btn-primary">রিকোয়েস্ট পাঠান</button>
+        </form>
+        <p id="wd-message" class="status-msg"></p>
+      </div>
+    </div>
+
+    <!-- History View -->
+    <div id="history-view" class="view-panel hidden">
+      <div class="two-col">
+        <div class="card">
+          <h4>সাবমিশন হিস্ট্রি</h4>
+          <div id="my-submissions" class="stack-sm"></div>
+        </div>
+        <div class="card">
+          <h4>উইথড্র হিস্ট্রি</h4>
+          <div id="my-withdrawals" class="stack-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Ad Slot -->
+    <div id="ad-bottom-slot" class="ad-slot hidden"></div>
+  </section>
+
+  <!-- Task Submit Modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-box card">
+      <h3 id="modal-task-title">টাস্ক জমা দিন</h3>
+      <p id="modal-task-desc" class="muted"></p>
+      <a id="modal-task-link" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-small">টাস্ক লিংক খুলুন</a>
+      <form id="submission-form" class="stack">
+        <input type="hidden" id="sub-task-id" />
+        <label>প্রমাণ / স্ক্রিনশট লিংক বা তথ্য</label>
+        <textarea id="sub-proof" rows="3" required placeholder="কাজ শেষ করার প্রমাণ বা ইউজারনেম লিখুন..."></textarea>
+        <div class="row-gap">
+          <button type="submit" class="btn btn-success">সাবমিট করুন</button>
+          <button type="button" id="close-modal-btn" class="btn btn-ghost">বাতিল</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer with Dynamic Social Links -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p id="footer-text">© 2026 BD developer.com. সর্বস্বত্ব সংরক্ষিত।</p>
+        <p id="site-about" class="muted-small"></p>
+      </div>
+      <div id="social-links-container" class="social-links"></div>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
