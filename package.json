@@ -1,0 +1,12 @@
+{
+  "name": "bd-developer-taskearn",
+  "version": "1.0.0",
+  "description": "TaskEarn Web Application & Admin Panel by BD developer.com",
+  "private": true,
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0"
+  }
+}
