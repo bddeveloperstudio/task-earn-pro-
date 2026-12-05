@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>TaskEarn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1 id="brand">TaskEarn</h1>
+  <span id="authState">লোড হচ্ছে…</span>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="authCard">
+    <h2>অ্যাকাউন্ট</h2>
+
+    <div class="tabs">
+      <button id="tabLogin">লগইন</button>
+      <button id="tabRegister" class="secondary">রেজিস্ট্রেশন</button>
+    </div>
+
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="ইমেইল" required>
+      <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড" required>
+      <button>লগইন</button>
+    </form>
+
+    <form id="registerForm" hidden>
+      <input id="regName" placeholder="আপনার নাম" required>
+      <input id="regEmail" type="email" placeholder="ইমেইল" required>
+      <input id="regPassword" type="password" minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" required>
+      <button>অ্যাকাউন্ট তৈরি</button>
+    </form>
+
+    <p id="authMsg" class="msg"></p>
+  </section>
+
+  <section id="userArea" hidden>
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 id="welcome">স্বাগতম</h2>
+          <p>আপনার বর্তমান ব্যালেন্স</p>
+        </div>
+        <strong class="money">৳<span id="balance">0.00</span></strong>
+      </div>
+      <button id="logoutBtn" class="secondary">লগআউট</button>
+    </div>
+
+    <section class="card">
+      <h2>উপলভ্য কাজ</h2>
+      <div id="tasks" class="grid">লোড হচ্ছে…</div>
+    </section>
+
+    <section class="card">
+      <h2>আমার জমা</h2>
+      <div id="mySubs"></div>
+    </section>
+
+    <section class="card">
+      <h2>উত্তোলনের অনুরোধ</h2>
+      <form id="withdrawForm">
+        <select id="method" required>
+          <option value="">পেমেন্ট মাধ্যম</option>
+          <option>bKash</option>
+          <option>Nagad</option>
+          <option>Rocket</option>
+        </select>
+        <input id="wallet" placeholder="নিজের পেমেন্ট নম্বর" required>
+        <input id="amount" type="number" min="1" step="0.01" placeholder="পরিমাণ (৳)" required>
+        <button>অনুরোধ পাঠান</button>
+      </form>
+      <p id="withdrawMsg" class="msg"></p>
+    </section>
+  </section>
+
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
